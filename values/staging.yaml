@@ -1,0 +1,29 @@
+name: aws-eks-workload
+env: staging
+image: "123456789012.dkr.ecr.eu-south-1.amazonaws.com/aws-eks-workload:staging"
+replicas: 2
+aws_region: eu-south-1
+namespace: workload-staging
+service_account: aws-eks-workload
+container_port: 8088
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+hpa:
+  enabled: true
+  min_replicas: 2
+  max_replicas: 5
+  target_cpu_percent: 65
+pdb:
+  min_available: 1
+network_policy:
+  enabled: true
+  ingress_from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+irsa_role_arn: arn:aws:iam::123456789012:role/eks-aws-eks-workload-staging

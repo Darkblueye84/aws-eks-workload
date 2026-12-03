@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8088:8088"
+    environment:
+      APP_ENV: local
+      AWS_REGION: eu-south-1
+      LOG_LEVEL: DEBUG
+      APP_READY: "true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

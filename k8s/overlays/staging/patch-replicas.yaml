@@ -1,0 +1,6 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aws-eks-workload
+spec:
+  replicas: 2

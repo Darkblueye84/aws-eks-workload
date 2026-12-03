@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aws-eks-workload
+  labels:
+    app: aws-eks-workload
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aws-eks-workload
+  template:
+    metadata:
+      labels:
+        app: aws-eks-workload
+    spec:
+      serviceAccountName: aws-eks-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: app
+          image: PLACEHOLDER_IMAGE
+          ports:
+            - containerPort: 8088
+          env:
+            - name: APP_ENV
+              value: base
+            - name: AWS_REGION
+              value: eu-south-1
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8088
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8088

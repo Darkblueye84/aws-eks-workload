@@ -1,0 +1,34 @@
+# Snippet CloudFormation (illustrativo) — ECR repo + ruolo IRSA per il service account
+AWSTemplateFormatVersion: "2010-09-09"
+Description: ECR + IRSA role for aws-eks-workload
+Parameters:
+  ClusterOidcIssuer:
+    Type: String
+  Namespace:
+    Type: String
+    Default: default
+Resources:
+  EcrRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: aws-eks-workload
+      ImageScanningConfiguration:
+        ScanOnPush: true
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/${ClusterOidcIssuer}
+            Action: sts:AssumeRoleWithWebIdentity
+      Policies:
+        - PolicyName: read-ecr
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ["ecr:GetAuthorizationToken", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+                Resource: "*"

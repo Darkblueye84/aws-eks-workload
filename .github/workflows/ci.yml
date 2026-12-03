@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Pytest
+        run: PYTHONPATH=. pytest -q
+      - name: Render manifests
+        run: |
+          PYTHONPATH=. python -m ops.cli render --env staging \
+            --image 123456789012.dkr.ecr.eu-south-1.amazonaws.com/aws-eks-workload:ci \
+            --out dist/
+      - name: Validate rendered YAML
+        run: |
+          python -c "import pathlib,yaml; [list(yaml.safe_load_all(p.read_text())) for p in pathlib.Path('dist').glob('*.yaml')]"

@@ -1,0 +1,1 @@
+"""HTTP workload for EKS demos."""

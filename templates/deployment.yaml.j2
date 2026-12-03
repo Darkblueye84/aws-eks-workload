@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ name }}
+  namespace: {{ namespace }}
+  labels:
+    app: {{ name }}
+    env: {{ env }}
+spec:
+  replicas: {{ replicas }}
+  selector:
+    matchLabels:
+      app: {{ name }}
+  template:
+    metadata:
+      labels:
+        app: {{ name }}
+        env: {{ env }}
+    spec:
+      serviceAccountName: {{ service_account }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: app
+          image: {{ image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ container_port }}
+          env:
+            - name: APP_ENV
+              value: {{ env }}
+            - name: AWS_REGION
+              value: {{ aws_region }}
+            - name: LOG_LEVEL
+              value: INFO
+          resources:
+            requests:
+              cpu: {{ resources.requests.cpu }}
+              memory: {{ resources.requests.memory }}
+            limits:
+              cpu: {{ resources.limits.cpu }}
+              memory: {{ resources.limits.memory }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]

@@ -1,0 +1,29 @@
+name: aws-eks-workload
+env: dev
+image: "123456789012.dkr.ecr.eu-south-1.amazonaws.com/aws-eks-workload:dev"
+replicas: 1
+aws_region: eu-south-1
+namespace: workload-dev
+service_account: aws-eks-workload
+container_port: 8088
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+hpa:
+  enabled: false
+  min_replicas: 1
+  max_replicas: 2
+  target_cpu_percent: 70
+pdb:
+  min_available: 1
+network_policy:
+  enabled: true
+  ingress_from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+irsa_role_arn: arn:aws:iam::123456789012:role/eks-aws-eks-workload-dev
